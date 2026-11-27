@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:19
+    container_name: boardgame_club_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-boardgame_club}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      TZ: ${TZ:-Europe/Moscow}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  pgdata:

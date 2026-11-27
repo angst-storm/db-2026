@@ -1,0 +1,29 @@
+CREATE TABLE games (
+    id BIGSERIAL PRIMARY KEY,
+    title VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE rulebooks (
+    id BIGSERIAL PRIMARY KEY,
+    game_id BIGINT NOT NULL UNIQUE REFERENCES games(id) ON DELETE CASCADE,
+    content TEXT NOT NULL
+);
+
+CREATE TABLE game_sessions (
+    id BIGSERIAL PRIMARY KEY,
+    game_id BIGINT NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+    played_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE players (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE participations (
+    session_id BIGINT NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
+    player_id BIGINT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    score INT NOT NULL,
+    place INT NOT NULL,
+    PRIMARY KEY (session_id, player_id)
+);
