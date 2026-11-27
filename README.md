@@ -1,6 +1,6 @@
 # Игротека настольных игр
 
-Стек: **PostgreSQL 19** (Docker Compose), **Java 21**, **Spring Boot 4.2.0**, **Spring Data JPA**.
+Стек: PostgreSQL 19 (Docker Compose), Java 21, Spring Boot 4.2.0.
 
 ## Сущности и схема (`sql/init/01_schema.sql`)
 
@@ -35,29 +35,29 @@ mvn spring-boot:run
 
 ## Проверка
 
-1. **Сущности со связями** (`entity/`):
+1. Сущности со связями (`entity/`):
    ```bash
    curl "http://localhost:8080/api/games/rulebooks"           # 1:1
    curl "http://localhost:8080/api/sessions"                  # 1:N
    curl "http://localhost:8080/api/participations/search"     # N:M
    ```
 
-2. **Запрос из имени метода** (`GameRepository.findByTitle`):
+2. Запрос из имени метода (`GameRepository.findByTitle`):
    ```bash
    curl -G "http://localhost:8080/api/games/by-title" --data-urlencode "title=Каркассон"
    ```
 
-3. **JPQL** (`GameSessionRepository.findByGameTitle`):
+3. JPQL (`GameSessionRepository.findByGameTitle`):
    ```bash
    curl -G "http://localhost:8080/api/sessions/by-game" --data-urlencode "title=Каркассон"
    ```
 
-4. **Чистый SQL** (`ParticipationRepository.findWinsByPlayerId`):
+4. Чистый SQL (`ParticipationRepository.findWinsByPlayerId`):
    ```bash
    curl "http://localhost:8080/api/participations/wins?playerId=2"
    ```
 
-5. **Criteria API** (`ParticipationService.search`):
+5. Criteria API (`ParticipationService.search`):
    ```bash
    curl "http://localhost:8080/api/participations/search?place=1"
    curl "http://localhost:8080/api/participations/search?place=1&minScore=70"
