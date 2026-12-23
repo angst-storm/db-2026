@@ -175,7 +175,7 @@ curl "http://localhost:8080/api/ratings/top?n=5"
 
 | Пункт задания | Класс / метод |
 |---|---|
-| Redis поднят и доступен | `docker-compose.yaml` — healthcheck сервиса `redis` |
-| Кэширование карточки игры по id | `GameService.findById()`, `GameService.updateTitle()`, `GameController` (`GET`/`PUT /api/games/{id}`), `GameDto` |
-| Лимит операций в минуту на игрока | `RateLimiter.checkLimit()`, `ParticipationService.add()` |
-| Рейтинг игроков на Sorted Set | `RatingService` (`increment`/`top`/`rank`/`rebuild`), `RatingController`, `ParticipationRepository.sumScoresByPlayer()` |
+| Redis поднят и доступен | `docker-compose.yaml` |
+| Кэширование карточки игры по id | `GameService.findById()`, `GameService.updateTitle()`, `GameController.findById()`, `GameController.updateTitle()`, `GameDto` |
+| Лимит операций в минуту на игрока | `RateLimiter`, `ParticipationService.add()` |
+| Рейтинг игроков на Sorted Set | `RatingService`, `RatingController`, `ParticipationRepository.sumScoresByPlayer()` |
