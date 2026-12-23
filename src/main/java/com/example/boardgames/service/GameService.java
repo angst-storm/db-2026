@@ -1,5 +1,6 @@
 package com.example.boardgames.service;
 
+import com.example.boardgames.dto.GameDto;
 import com.example.boardgames.dto.RulebookDto;
 import com.example.boardgames.entity.Game;
 import com.example.boardgames.entity.Rulebook;
@@ -22,13 +23,16 @@ public class GameService {
     }
 
     @Transactional(readOnly = true)
-    public List<Game> findAll() {
-        return gameRepository.findAll();
+    public List<GameDto> findAll() {
+        return gameRepository.findAll().stream()
+                .map(GameDto::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)
-    public Optional<Game> findByTitle(String title) {
-        return gameRepository.findByTitle(title);
+    public Optional<GameDto> findByTitle(String title) {
+        return gameRepository.findByTitle(title)
+                .map(GameDto::from);
     }
 
     @Transactional(readOnly = true)
@@ -42,6 +46,7 @@ public class GameService {
     public RulebookDto createWithRulebook(String title, String rulebookContent) {
         Game game = gameRepository.save(new Game(title));
         Rulebook rulebook = rulebookRepository.save(new Rulebook(game, rulebookContent));
+        game.setRulebook(rulebook);
         return RulebookDto.from(rulebook);
     }
 }

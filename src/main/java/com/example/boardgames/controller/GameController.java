@@ -1,7 +1,7 @@
 package com.example.boardgames.controller;
 
+import com.example.boardgames.dto.GameDto;
 import com.example.boardgames.dto.RulebookDto;
-import com.example.boardgames.entity.Game;
 import com.example.boardgames.service.GameService;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -22,12 +22,12 @@ public class GameController {
     }
 
     @GetMapping
-    public List<Game> findAll() {
+    public List<GameDto> findAll() {
         return gameService.findAll();
     }
 
     @GetMapping("/by-title")
-    public ResponseEntity<Game> findByTitle(@RequestParam String title) {
+    public ResponseEntity<GameDto> findByTitle(@RequestParam String title) {
         return ResponseEntity.of(gameService.findByTitle(title));
     }
 
