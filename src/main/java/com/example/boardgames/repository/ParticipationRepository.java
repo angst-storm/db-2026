@@ -14,4 +14,7 @@ public interface ParticipationRepository extends JpaRepository<Participation, Pa
             nativeQuery = true
     )
     List<Participation> findWinsByPlayerId(@Param("playerId") Long playerId);
+
+    @Query("SELECT p.player.id, SUM(p.score) FROM Participation p GROUP BY p.player.id")
+    List<Object[]> sumScoresByPlayer();
 }

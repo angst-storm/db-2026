@@ -7,6 +7,7 @@ import com.example.boardgames.entity.Player;
 import com.example.boardgames.repository.GameSessionRepository;
 import com.example.boardgames.repository.ParticipationRepository;
 import com.example.boardgames.ratelimit.RateLimiter;
+import com.example.boardgames.rating.RatingService;
 import com.example.boardgames.repository.PlayerRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
@@ -29,6 +30,7 @@ public class ParticipationService {
     private final GameSessionRepository sessionRepository;
     private final PlayerRepository playerRepository;
     private final RateLimiter rateLimiter;
+    private final RatingService ratingService;
 
     @Value("${app.rate-limit.participations-per-minute}")
     private int participationsPerMinute;
@@ -40,12 +42,14 @@ public class ParticipationService {
             ParticipationRepository participationRepository,
             GameSessionRepository sessionRepository,
             PlayerRepository playerRepository,
-            RateLimiter rateLimiter
+            RateLimiter rateLimiter,
+            RatingService ratingService
     ) {
         this.participationRepository = participationRepository;
         this.sessionRepository = sessionRepository;
         this.playerRepository = playerRepository;
         this.rateLimiter = rateLimiter;
+        this.ratingService = ratingService;
     }
 
     @Transactional(readOnly = true)
@@ -97,6 +101,7 @@ public class ParticipationService {
         Player player = playerRepository.findById(playerId)
                 .orElseThrow(() -> new EntityNotFoundException("Player not found: " + playerId));
         Participation saved = participationRepository.save(new Participation(session, player, score, place));
+        ratingService.increment(playerId, score);
         return ParticipationDto.from(saved);
     }
 }
