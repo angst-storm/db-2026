@@ -1,6 +1,6 @@
 # Игротека настольных игр
 
-Стек: PostgreSQL 19 (Docker Compose), Java 21, Spring Boot 4.2.0.
+Стек: PostgreSQL 19, Redis 7, Java 21, Spring Boot 4.2.0 (всё поднимается через Docker Compose).
 
 ## Сущности и схема (`sql/init/01_schema.sql`)
 
@@ -30,8 +30,9 @@
 
 ```bash
 docker compose up -d
-mvn spring-boot:run
 ```
+
+Поднимутся Postgres, Redis и само приложение на `localhost:8080`.
 
 ## Проверка
 
