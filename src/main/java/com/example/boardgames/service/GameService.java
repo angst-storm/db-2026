@@ -6,6 +6,7 @@ import com.example.boardgames.entity.Game;
 import com.example.boardgames.entity.Rulebook;
 import com.example.boardgames.repository.GameRepository;
 import com.example.boardgames.repository.RulebookRepository;
+import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.cache.annotation.CacheEvict;
@@ -24,7 +25,6 @@ public class GameService {
         this.rulebookRepository = rulebookRepository;
     }
 
-    @Cacheable("games")
     @Transactional(readOnly = true)
     public List<GameDto> findAll() {
         return gameRepository.findAll().stream()
@@ -35,6 +35,13 @@ public class GameService {
     @Transactional(readOnly = true)
     public Optional<GameDto> findByTitle(String title) {
         return gameRepository.findByTitle(title)
+                .map(GameDto::from);
+    }
+
+    @Cacheable(value = "games", key = "#id")
+    @Transactional(readOnly = true)
+    public Optional<GameDto> findById(Long id) {
+        return gameRepository.findById(id)
                 .map(GameDto::from);
     }
 
@@ -52,5 +59,14 @@ public class GameService {
         Rulebook rulebook = rulebookRepository.save(new Rulebook(game, rulebookContent));
         game.setRulebook(rulebook);
         return RulebookDto.from(rulebook);
+    }
+
+    @CacheEvict(value = "games", key = "#id")
+    @Transactional
+    public GameDto updateTitle(Long id, String title) {
+        Game game = gameRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Game not found: " + id));
+        game.setTitle(title);
+        return GameDto.from(game);
     }
 }
