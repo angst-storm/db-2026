@@ -6,6 +6,7 @@ import com.example.boardgames.entity.Participation;
 import com.example.boardgames.entity.Player;
 import com.example.boardgames.repository.GameSessionRepository;
 import com.example.boardgames.repository.ParticipationRepository;
+import com.example.boardgames.ratelimit.RateLimiter;
 import com.example.boardgames.repository.PlayerRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
@@ -14,8 +15,10 @@ import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +28,10 @@ public class ParticipationService {
     private final ParticipationRepository participationRepository;
     private final GameSessionRepository sessionRepository;
     private final PlayerRepository playerRepository;
+    private final RateLimiter rateLimiter;
+
+    @Value("${app.rate-limit.participations-per-minute}")
+    private int participationsPerMinute;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -32,11 +39,13 @@ public class ParticipationService {
     public ParticipationService(
             ParticipationRepository participationRepository,
             GameSessionRepository sessionRepository,
-            PlayerRepository playerRepository
+            PlayerRepository playerRepository,
+            RateLimiter rateLimiter
     ) {
         this.participationRepository = participationRepository;
         this.sessionRepository = sessionRepository;
         this.playerRepository = playerRepository;
+        this.rateLimiter = rateLimiter;
     }
 
     @Transactional(readOnly = true)
@@ -77,6 +86,12 @@ public class ParticipationService {
 
     @Transactional
     public ParticipationDto add(Long sessionId, Long playerId, Integer score, Integer place) {
+        rateLimiter.checkLimit(
+                "rate:participation:player:" + playerId,
+                participationsPerMinute,
+                Duration.ofMinutes(1)
+        );
+
         GameSession session = sessionRepository.findById(sessionId)
                 .orElseThrow(() -> new EntityNotFoundException("Session not found: " + sessionId));
         Player player = playerRepository.findById(playerId)
